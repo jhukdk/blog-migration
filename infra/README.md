@@ -8,18 +8,12 @@ Infrastructure as code for the jhuk.tech static site. Everything is `us-east-1`.
   which is granted `s3:GetObject` plus `s3:ListBucket` so missing keys return a
   true 404 rather than 403.
 - **CloudFront** (`cloudfront.tf`) — OAC origin to the bucket, `default_root_object`
-  `index.html`, 404 → `/404.html` (404) — 403 is left untouched so WAF/forbidden
-  responses surface as 403 — and a viewer-request **CloudFront
+  `index.html`, a custom 404 page, and a viewer-request **CloudFront
   Function** (`functions/rewrite_index.js`) that (1) 301-redirects `www.jhuk.tech`
   to the apex `https://jhuk.tech` for canonicalization, then (2) appends
   `index.html` to directory paths so Hugo pretty URLs resolve. Serves on the
   custom domain `jhuk.tech` (+ `www.jhuk.tech`) with the ACM cert attached, so the
   www→apex 301 is live.
-- **WAFv2 web ACL** (`waf.tf`) — `CLOUDFRONT`-scoped, default action `allow`,
-  attached to the distribution by ARN. Three rules: a demo header-match block, the
-  AWS-managed `CommonRuleSet`, and a per-IP rate limit (`var.waf_rate_limit` over a
-  5-minute window). Blocks surface as 403 (see the CloudFront 403 note above). Logs
-  to a CloudWatch log group (30-day retention).
 - **ACM certificate** (`acm.tf`) — DNS-validated cert for `jhuk.tech` +
   `www.jhuk.tech`, validated via a CNAME added manually at Namecheap and attached
   to the distribution. Terraform outputs the validation records; it does not create
@@ -31,7 +25,7 @@ Infrastructure as code for the jhuk.tech static site. Everything is `us-east-1`.
 ## Files
 `versions.tf` (providers + S3 backend), `providers.tf`, `variables.tf`,
 `locals.tf` (account-derived bucket names), `s3.tf`, `cloudfront.tf`,
-`functions/rewrite_index.js`, `waf.tf`, `acm.tf`, `iam_oidc.tf`, `outputs.tf`.
+`functions/rewrite_index.js`, `acm.tf`, `iam_oidc.tf`, `outputs.tf`.
 
 The AWS account ID is never hardcoded. Deterministic bucket names are derived at
 runtime from `data.aws_caller_identity.current.account_id` (see `locals.tf`), and

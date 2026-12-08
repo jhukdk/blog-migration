@@ -10,7 +10,7 @@ content and incremental infrastructure maintenance, not the cutover itself.
 - Hugo static site. Source in `/site`; posts are Markdown with front matter.
 - `/infra`: Terraform for a private S3 content bucket, CloudFront (Origin
   Access Control) with a viewer-request function (www→apex 301 redirect +
-  pretty-URL→index.html rewrite), a WAFv2 web ACL on the distribution, ACM
+  pretty-URL→index.html rewrite), an ACM
   certificate, GitHub OIDC provider, and a least-privilege CI deploy role.
   Remote state in an existing S3 bucket.
 - `/.github/workflows`: on push to main, build Hugo and deploy content
@@ -44,7 +44,7 @@ content and incremental infrastructure maintenance, not the cutover itself.
 
 ## Conventions
 - Small, focused commits. Pin Terraform provider versions; run `terraform fmt`.
-- One concern per Terraform file (s3.tf, cloudfront.tf, waf.tf, acm.tf,
+- One concern per Terraform file (s3.tf, cloudfront.tf, acm.tf,
   iam_oidc.tf, outputs.tf, variables.tf). CloudFront function code lives under
   infra/functions/, not inline in HCL.
 - When unsure of an AWS provider argument, check current docs, don't guess.
